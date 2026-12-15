@@ -266,8 +266,8 @@ document.getElementById('yr').textContent=now.getFullYear();
 <script>
 {
 // ===== PASTE YOUR SUPABASE DETAILS HERE (same as in admin.html) =====
-const SUPABASE_URL = '';
-const SUPABASE_KEY = '';
+const SUPABASE_URL = 'https://kkigyqxjqeqgcgpkpqbx.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtraWd5cXhqcWVxZ2NncGtwcWJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMjUzMDksImV4cCI6MjExMjkwMTMwOX0.hzhuQ4GaeFAkovs6ENdnIt0nm5VJQwtzW2SfTQ23HrU';
 // =====================================================================
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 if(SUPABASE_URL&&SUPABASE_KEY&&window.supabase){
