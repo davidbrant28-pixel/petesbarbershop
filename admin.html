@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pete's Barbershop – Shop dashboard</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef4fa,#0f1420);--card:light-dark(#fff,#172033);--ink:light-dark(#141c2e,#f1efe9);--soft:light-dark(#4f5869,#b4bac6);--line:light-dark(#dde5ee,#273149);--navy:#141c2e;--gold:#e8c98a;--sky:#78a9d6;--red:#c8102e;--ok:#1f7a3a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+h1,h2{font-family:Oswald,sans-serif;text-transform:uppercase;line-height:1.1;margin:0 0 12px}
+h2{font-size:24px}
+header{background:var(--navy);color:#fff}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-height:64px}
+header h1{font-size:22px;color:var(--gold);margin:0}
+.pole{height:8px;background:repeating-linear-gradient(-45deg,var(--red) 0 12px,#fff 12px 24px,#1f3f99 24px 36px,#fff 36px 48px)}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+main .wrap{display:grid;gap:20px;padding-block:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input[type=text],input[type=email],input[type=password],input[type=time],textarea{width:100%;font:inherit;font-size:16px;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button{font:inherit;font-weight:800;min-height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--gold);color:var(--navy);cursor:pointer}
+button.ghost{background:transparent;border:2px solid currentColor;color:inherit}
+button.danger{background:var(--red);color:#fff}
+button:disabled{opacity:.6;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.msg{font-weight:600;font-size:15px}
+.msg.ok{color:var(--ok)}.msg.err{color:var(--red)}
+.check{display:flex;gap:10px;align-items:center;font-weight:600;margin-top:12px}
+.check input{width:22px;height:22px}
+.days{display:grid;gap:8px}
+.day{display:grid;grid-template-columns:110px auto minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center}
+.day .closed{display:flex;gap:6px;align-items:center;font-size:14px}
+@media(max-width:560px){.day{grid-template-columns:1fr 1fr}.day b{grid-column:1/-1}}
+.posts{display:grid;gap:10px}
+.post{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px}
+.post img{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none}
+.post div{flex:1}
+.post small{color:var(--soft)}
+.preview{max-width:220px;border-radius:10px;margin-top:10px;display:none}
+.setup{border-left:6px solid var(--red)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:800px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="pole"></div>
+<header><div class="wrap">
+  <h1>Pete's shop dashboard</h1>
+  <div class="row" style="margin:0"><a href="index.html" style="color:#fff">View website</a><button class="ghost" id="logout" hidden>Log out</button></div>
+</div></header>
+
+<main><div class="wrap">
+
+  <section class="card setup" id="setup" hidden>
+    <h2>Almost ready</h2>
+    <p>This dashboard isn't connected yet. Open <b>admin.html</b> and <b>index.html</b> in a text editor and paste your Supabase Project URL and anon public key into the two lines at the top of the script. Instructions are in <b>SETUP.txt</b>.</p>
+  </section>
+
+  <section class="card" id="login" hidden>
+    <h2>Log in</h2>
+    <form id="loginForm">
+      <label for="email">Email</label><input type="email" id="email" autocomplete="username" required>
+      <label for="pass">Password</label><input type="password" id="pass" autocomplete="current-password" required>
+      <div class="row"><button type="submit">Log in</button><span class="msg" id="loginMsg"></span></div>
+    </form>
+  </section>
+
+  <div id="app" hidden style="display:grid;gap:20px">
+
+    <section class="card">
+      <h2>Alert banner</h2>
+      <p style="margin:0;color:var(--soft)">Shows as a red strip across the top of the website, for example "Closing early today at 3 PM".</p>
+      <label for="bannerText">Banner message</label><input type="text" id="bannerText" maxlength="140">
+      <label class="check"><input type="checkbox" id="bannerOn"> Show the banner on the website</label>
+      <div class="row"><button id="saveBanner">Save banner</button><span class="msg" id="bannerMsg"></span></div>
+    </section>
+
+    <div class="two">
+      <section class="card">
+        <h2>Post an update</h2>
+        <label for="postText">What's new at the shop?</label>
+        <textarea id="postText" maxlength="1000" placeholder="Closed Dec 26 for Boxing Day. Back Tuesday at 8!"></textarea>
+        <div class="row"><button id="savePost">Post update</button><span class="msg" id="postMsg"></span></div>
+      </section>
+
+      <section class="card">
+        <h2>Post a photo</h2>
+        <label for="photo">Photo of a cut</label><input type="file" id="photo" accept="image/*">
+        <img class="preview" id="preview" alt="Photo preview">
+        <label for="caption">Caption (optional)</label><input type="text" id="caption" maxlength="200" placeholder="Skin fade + beard line-up">
+        <div class="row"><button id="savePhoto">Upload photo</button><span class="msg" id="photoMsg"></span></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Hours</h2>
+      <div class="days" id="days"></div>
+      <div class="row"><button id="saveHours">Save hours</button><span class="msg" id="hoursMsg"></span></div>
+    </section>
+
+    <section class="card">
+      <h2>Your posts</h2>
+      <div class="posts" id="posts"><p style="color:var(--soft)">Loading…</p></div>
+    </section>
+  </div>
+
+</div></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+// ===== PASTE YOUR SUPABASE DETAILS HERE (same as in index.html) =====
+const SUPABASE_URL = 'https://kkigyqxjqeqgcgpkpqbx.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtraWd5cXhqcWVxZ2NncGtwcWJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMjUzMDksImV4cCI6MjExMjkwMTMwOX0.hzhuQ4GaeFAkovs6ENdnIt0nm5VJQwtzW2SfTQ23HrU';
+// =====================================================================
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=(id,text,ok=true)=>{const m=$(id);m.textContent=text;m.className='msg '+(ok?'ok':'err');if(ok)setTimeout(()=>{if(m.textContent===text)m.textContent=''},4000)};
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DEFAULT_HOURS=[null,null,['08:00','18:00'],['10:00','18:00'],['08:00','18:00'],['09:00','20:00'],['06:00','16:00']];
+
+if(!SUPABASE_URL||!SUPABASE_KEY||!window.supabase){$('setup').hidden=false;}
+else{
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function show(){
+  const {data:{session}}=await sb.auth.getSession();
+  $('login').hidden=!!session;$('app').hidden=!session;$('logout').hidden=!session;
+  $('app').style.display=session?'grid':'none';
+  if(session){loadSettings();loadPosts();}
+}
+
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
+  if(error)return say('loginMsg','Login failed: '+error.message,false);
+  $('pass').value='';show();
+});
+$('logout').addEventListener('click',async()=>{await sb.auth.signOut();show();});
+
+async function getSetting(key,fallback){
+  const {data}=await sb.from('settings').select('value').eq('key',key).maybeSingle();
+  return data?data.value:fallback;
+}
+async function setSetting(key,value){
+  return sb.from('settings').upsert({key,value,updated_at:new Date().toISOString()});
+}
+
+async function loadSettings(){
+  const banner=await getSetting('banner',{text:'',on:false});
+  $('bannerText').value=banner.text||'';$('bannerOn').checked=!!banner.on;
+  const hours=await getSetting('hours',DEFAULT_HOURS);
+  $('days').innerHTML=[1,2,3,4,5,6,0].map(i=>{const h=hours[i];return `<div class="day" data-i="${i}"><b>${DAYS[i]}</b><label class="closed"><input type="checkbox" class="cl" ${h?'':'checked'}> Closed</label><input type="time" class="op" value="${h?esc(h[0]):'09:00'}" aria-label="${DAYS[i]} opens" ${h?'':'disabled'}><input type="time" class="cs" value="${h?esc(h[1]):'17:00'}" aria-label="${DAYS[i]} closes" ${h?'':'disabled'}></div>`}).join('');
+  for(const r of $('days').querySelectorAll('.day')){r.querySelector('.cl').addEventListener('change',e=>{for(const t of r.querySelectorAll('input[type=time]'))t.disabled=e.target.checked})}
+}
+
+$('saveBanner').addEventListener('click',async()=>{
+  const {error}=await setSetting('banner',{text:$('bannerText').value.trim(),on:$('bannerOn').checked});
+  error?say('bannerMsg','Could not save: '+error.message,false):say('bannerMsg','Banner saved ✓');
+});
+
+$('saveHours').addEventListener('click',async()=>{
+  const hours=[null,null,null,null,null,null,null];
+  for(const r of $('days').querySelectorAll('.day')){
+    const i=+r.dataset.i;
+    if(!r.querySelector('.cl').checked){
+      const o=r.querySelector('.op').value,c=r.querySelector('.cs').value;
+      if(!o||!c||o>=c)return say('hoursMsg',`Check ${DAYS[i]}: closing time must be after opening time.`,false);
+      hours[i]=[o,c];
+    }
+  }
+  const {error}=await setSetting('hours',hours);
+  error?say('hoursMsg','Could not save: '+error.message,false):say('hoursMsg','Hours saved ✓');
+});
+
+$('savePost').addEventListener('click',async()=>{
+  const body=$('postText').value.trim();
+  if(!body)return say('postMsg','Write something first.',false);
+  const b=$('savePost');b.disabled=true;
+  const {error}=await sb.from('posts').insert({kind:'text',body});
+  b.disabled=false;
+  if(error)return say('postMsg','Could not post: '+error.message,false);
+  $('postText').value='';say('postMsg','Posted ✓');loadPosts();
+});
+
+function shrink(file,max=1600){
+  return new Promise((res,rej)=>{
+    const img=new Image();img.onload=()=>{
+      const s=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      c.toBlob(b=>b?res(b):rej(new Error('Could not read photo')),'image/jpeg',.85);
+    };img.onerror=()=>rej(new Error('Could not read photo'));img.src=URL.createObjectURL(file);
+  });
+}
+$('photo').addEventListener('change',()=>{const f=$('photo').files[0];const p=$('preview');if(f){p.src=URL.createObjectURL(f);p.style.display='block'}else p.style.display='none'});
+
+$('savePhoto').addEventListener('click',async()=>{
+  const f=$('photo').files[0];
+  if(!f)return say('photoMsg','Choose a photo first.',false);
+  const b=$('savePhoto');b.disabled=true;say('photoMsg','Uploading…');
+  try{
+    const blob=await shrink(f);
+    const path=`cuts/${Date.now()}.jpg`;
+    const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});
+    if(up.error)throw up.error;
+    const url=sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
+    const {error}=await sb.from('posts').insert({kind:'photo',body:$('caption').value.trim(),image_url:url,image_path:path});
+    if(error)throw error;
+    $('photo').value='';$('caption').value='';$('preview').style.display='none';
+    say('photoMsg','Photo posted ✓');loadPosts();
+  }catch(e){say('photoMsg','Upload failed: '+e.message,false)}
+  b.disabled=false;
+});
+
+async function loadPosts(){
+  const {data,error}=await sb.from('posts').select('*').order('created_at',{ascending:false}).limit(50);
+  const box=$('posts');
+  if(error){box.innerHTML=`<p class="msg err">${esc(error.message)}</p>`;return}
+  if(!data.length){box.innerHTML='<p style="color:var(--soft)">No posts yet.</p>';return}
+  box.innerHTML=data.map(p=>`<div class="post">${p.kind==='photo'?`<img src="${esc(p.image_url)}" alt="">`:''}<div><div>${esc(p.body)||'<i>Photo</i>'}</div><small>${new Date(p.created_at).toLocaleString()}</small></div><button class="danger del" data-id="${esc(p.id)}" data-path="${esc(p.image_path||'')}">Delete</button></div>`).join('');
+  for(const b of box.querySelectorAll('.del'))b.addEventListener('click',async()=>{
+    if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.armed='';b.textContent='Delete'},4000);return}
+    b.disabled=true;
+    if(b.dataset.path)await sb.storage.from('photos').remove([b.dataset.path]);
+    await sb.from('posts').delete().eq('id',b.dataset.id);
+    loadPosts();
+  });
+}
+
+show();
+}
+}
+</script>
+</body>
+</html>
