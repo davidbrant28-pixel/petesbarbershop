@@ -105,8 +105,9 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
 .work .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:44px;align-items:center;padding-block:72px}
 .work img{width:100%;border-radius:18px;aspect-ratio:1050/720;object-fit:cover;border:6px solid var(--navy)}
 .points{display:grid;gap:22px;margin-top:24px}
-.pt{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:start}
-.pt b{font-family:Oswald,sans-serif;font-size:40px;line-height:1;color:var(--navy)}
+.pt{display:grid;grid-template-columns:118px minmax(0,1fr);gap:16px;align-items:start}
+.pt b{font-family:Oswald,sans-serif;font-size:32px;line-height:1;color:var(--navy);white-space:nowrap}
+@media(max-width:420px){.pt{grid-template-columns:96px minmax(0,1fr)}.pt b{font-size:26px}}
 .pt h3{font-size:20px;margin:2px 0 4px}
 .pt p{margin:0;color:#1d2a44}
 .src{margin-top:26px;font-size:14px;color:#24334f}
